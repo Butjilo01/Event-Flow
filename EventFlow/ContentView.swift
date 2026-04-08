@@ -9,53 +9,48 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    @State private var isLoggedIn = false
+    @StateObject var eventVM = EventViewModel()
+    
+    // This connects directly to the toggle in your SettingsView
+    @AppStorage("isOrganizerMode") var isOrganizerMode = false
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
+        Group {
+            if isLoggedIn {
+                TabView {
+                    // Tab 1: Discovery
+                    EventFeedView(vm: eventVM)
+                        .tabItem {
+                            Label("Discovery", systemImage: "safari.fill")
+                        }
+
+                    // Tab 2: Tickets
+                    MyTicketsView(vm: eventVM)
+                        .tabItem {
+                            Label("My Tickets", systemImage: "ticket.fill")
+                        }
+
+                    // Tab 3: Organize (CONDITIONAL)
+                    if isOrganizerMode {
+                        CreateEventView(vm: eventVM)
+                            .tabItem {
+                                Label("Organize", systemImage: "plus.app.fill")
+                            }
                     }
+                    
+                    // Tab 4: Settings (REALISTIC)
+                    SettingsView()
+                        .tabItem {
+                            Label("Settings", systemImage: "gearshape.fill")
+                        }
                 }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
+                .accentColor(.blue)
+            } else {
+                NavigationStack {
+                    SignupView(isLoggedIn: $isLoggedIn)
                 }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
             }
         }
     }
-}
-
-#Preview {
-    ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }
