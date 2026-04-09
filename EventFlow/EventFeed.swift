@@ -4,7 +4,6 @@
 //
 //  Created by admin on 4/8/26.
 //
-
 import SwiftUI
 
 struct EventFeedView: View {
@@ -16,7 +15,10 @@ struct EventFeedView: View {
         if searchText.isEmpty {
             return vm.events
         } else {
-            return vm.events.filter { $0.title.localizedCaseInsensitiveContains(searchText) || $0.location.localizedCaseInsensitiveContains(searchText) }
+            return vm.events.filter {
+                $0.title.localizedCaseInsensitiveContains(searchText) ||
+                $0.location.localizedCaseInsensitiveContains(searchText)
+            }
         }
     }
     
@@ -24,17 +26,16 @@ struct EventFeedView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading) {
-                    // Featured Header
+                    //MARK: Featured Header
                     Text("Featured This Week")
                         .font(.title2).bold()
                         .padding(.horizontal)
                         .padding(.top, 10)
                     
-                    // The "Beautified" Event Cards
                     ForEach(filteredEvents) { event in
                         NavigationLink(destination: EventDetailsView(event: event, vm: vm)) {
                             VStack(alignment: .leading, spacing: 0) {
-                                // Event Banner
+                                //MARK: Event Banner
                                 Rectangle()
                                     .fill(LinearGradient(colors: [.blue.opacity(0.3), .purple.opacity(0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
                                     .frame(height: 150)
@@ -44,11 +45,24 @@ struct EventFeedView: View {
                                             .foregroundColor(.white)
                                     )
                                 
-                                // Event Info
+                                //MARK: Event Info
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Text(event.title)
-                                        .font(.title3).bold()
-                                        .foregroundColor(.primary)
+                                    HStack {
+                                        Text(event.title)
+                                            .font(.title3).bold()
+                                            .foregroundColor(.primary)
+                                        
+                                        Spacer()
+                                        
+                                        //MARK: Added Price Badge
+                                        Text("From $5")
+                                            .font(.caption).bold()
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(Color.green.opacity(0.2))
+                                            .foregroundColor(.green)
+                                            .cornerRadius(5)
+                                    }
                                     
                                     HStack {
                                         Label(event.location, systemImage: "mappin.and.ellipse")
@@ -70,7 +84,6 @@ struct EventFeedView: View {
                 }
             }
             .navigationTitle("Discovery")
-            // This forces the search bar to stay visible at the top
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search events, artists, or genres")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
